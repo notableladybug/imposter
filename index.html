@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordspillet</title>
+<style>
+  :root{--bg:#12141a;--card:#1c2029;--text:#eef0f5;--muted:#8d95a8;--accent:#6c8cff;--ok:#5fd39a;--warn:#ffb85c}
+  @media (prefers-color-scheme: light){:root{--bg:#f2f4f9;--card:#fff;--text:#1a1d26;--muted:#6a7186;--accent:#4260e6;--ok:#1f9c68;--warn:#c77a10}}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{background:var(--card);border-radius:20px;padding:28px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  h1{margin:0 0 6px;font-size:26px}
+  p{color:var(--muted);margin:6px 0 18px}
+  input{width:100%;font-size:32px;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:12px;border-radius:14px;border:2px solid var(--muted);background:transparent;color:var(--text)}
+  input:focus{outline:none;border-color:var(--accent)}
+  button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:14px 18px;background:var(--accent);color:#fff;cursor:pointer;width:100%;margin-top:14px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button.ghost{background:transparent;color:var(--muted);border:1px solid var(--muted);margin-top:10px}
+  .row{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 4px}
+  .row button{width:48px;margin:0;padding:10px}
+  .runde{font-size:20px;font-weight:700;min-width:110px}
+  .ord{font-size:38px;font-weight:800;margin:22px 0 6px;color:var(--ok);word-break:break-word}
+  .gaet{font-size:22px;font-weight:700;margin:22px 0 6px;color:var(--warn)}
+  .skjult{height:96px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .fejl{color:#ff6b6b;min-height:22px;margin-top:10px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="login">
+    <h1>Ordspillet</h1>
+    <p>Skriv din kode: FR, LE eller LU</p>
+    <input id="kode" maxlength="2" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button id="ind">Log ind</button>
+    <div class="fejl" id="fejl"></div>
+  </div>
+
+  <div id="spil" hidden>
+    <h1 id="hej"></h1>
+    <p>Vælg runde (alle skal have samme nummer)</p>
+    <div class="row">
+      <button id="minus">−</button>
+      <div class="runde" id="rundeTxt"></div>
+      <button id="plus">+</button>
+    </div>
+    <div class="skjult" id="skjult">Hold knappen nede for at se dit ord</div>
+    <div id="vis" hidden></div>
+    <button id="hold">Hold for at se</button>
+    <button class="ghost" id="ud">Log ud</button>
+  </div>
+</div>
+
+<script type="application/json" id="db">{"version": 3, "navn": "ordspil", "indstillinger": {"spillere": 3, "sprog": "da", "tema": "moerk"}, "arkiv": {"cache": {"lag": [{"id": 0, "tom": true, "prøve": ["T2yRnBI9qzENvt3dnePlfWqkUBpgDUf1va72PxEW4mL2HHOCqdHVMlr86lYQ8kQKX88Kwyb4L984rJHT", "FqhlgQArjKzxyzbC5CGcUSsjBUkD8UJL/hxc/Wy7jJe7JQ4r0Ku3kG7e8qF66OZiWnFp0a8jOjo0LO6W", "VA0NluJNGOr+1ta3F5HoqXa6CeQu8uF6JbUxbkUUlTQ3d3jsfedWydf/OYg0s5AogQ7UiaM9Mc4gjIFO", "dh5H8+7jRkYTEepzU0hc+6wk4JbHwHKfaQBhSjkeElxOrPXzgXWcY5PgV8h1LmFRGBYowgbCsudfFrpl", "JqJ+brsAGVRdOe2qFV3sH5katj/evEqPRcyXPC5jYnDR6iStA0IqBLv+NlK2TLvEcONmiUMoSVWAW6Hk", "7zyeINlrvfIl3n0vdl7uHV8Rrntd+uFTkEUJqMyTKX6Q5tLf5Gt/oYV9DDSZfLJF62ShRZM8CEgF9tKq"]}, {"id": 1, "data": {"intern": {"sektion": {"runder": ["==QfiIlRiAiOi8mIgwiIhpnepBlIgojI3Jye", "9JSRMJCI6IybiACLiQmbh1mdhhkIgojI3Jye", "==QfiUETiAiOi8mIgwiIlZmZhtkIgojI3Jye", "==QfiUFTiAiOi8mIgwiIsV2a5NkIgojI3Jye", "9JSVMJCI6IybiACLiUWdi52ZlJlIgojI3Jye", "==QfiUETiAiOi8mIgwiIuJXpDTnc5ZkIgojI3Jye", "=0nISZkIgojIvJCIsIichRXa1dkIgojI3Jye", "=0nIFxkIgojIvJCIsIibvxWZtRmbhZlIgojI3Jye", "9JiUGJCI6IybiACLiYWYyd2bpJkIgojI3Jye", "==QfiUFTiAiOi8mIgwiIuVWbs9GazR3bsNlIgojI3Jye", "=0nISZkIgojIvJCIsISYyVWbhtkIgojI3Jye", "9JSRMJCI6IybiACLiQmbh1WZuNlIgojI3Jye", "9JiUGJCI6IybiACLiQGbvJGZvZkIgojI3Jye", "==QfiUETiAiOi8mIgwiIlR3cyh7wiRmbhRlIgojI3Jye", "==QfiUFTiAiOi8mIgwiIkV6wiVlIgojI3Jye", "=0nISZkIgojIvJCIsISZkFGbvt2boNkIgojI3Jye", "9JSRMJCI6IybiACLiUmbhJWZqNHd1JlIgojI3Jye", "=0nIFxkIgojIvJCIsIyalR3bpxmYpJkIgojI3Jye", "=0nIFxkIgojIvJCIsIibhtGb1ZlIgojI3Jye", "9JSRMJCI6IybiACLiIXZnF2alRmbhBlIgojI3Jye", "9JSVMJCI6IybiACLikHbwFmchBlIgojI3Jye", "==QfiIlRiAiOi8mIgwiIk5WYtVGb1pkIgojI3Jye", "=0nIFxkIgojIvJCIsICZuFmc0NlIgojI3Jye", "==QfiUFTiAiOi8mIgwiIyVGd1BXbvNkIgojI3Jye", "==QfiUETiAiOi8mIgwiI0FmcpBlIgojI3Jye", "==QfiIlRiAiOi8mIgwiIlRncmOMdlxmYGOsIgojI3Jye", "==QfiUETiAiOi8mIgwiIy9GdhZXZsVkIgojI3Jye", "=0nIFxkIgojIvJCIsICZlJnc4OsdhhkIgojI3Jye", "=0nIVxkIgojIvJCIsIyc1R3ahtkIgojI3Jye", "9JSRMJCI6IybiACLiUGdnlHbl1WbvxkIgojI3Jye", "==QfiIlRiAiOi8mIgwiIldWYyRkIgojI3Jye", "=0nIFxkIgojIvJCIsISas9mdpRlIgojI3Jye", "==QfiUFTiAiOi8mIgwiIph2c1NlIgojI3Jye", "=0nIFxkIgojIvJCIsICd1FmbvJHdzFkIgojI3Jye", "=0nIFxkIgojIvJCIsIibpx2bw1WYyRlIgojI3Jye", "==QfiIlRiAiOi8mIgwiIkV3azVmbyVma0NlIgojI3Jye", "==QfiUFTiAiOi8mIgwiIlpGuDvWZn5mpDjkIgojI3Jye", "==QfiUETiAiOi8mIgwiIslmYk5WYyJkIgojI3Jye", "=0nISZkIgojIvJCIsICcvt2cvJ3ap1kIgojI3Jye", "==QfiUFTiAiOi8mIgwiIkh7wyJ2Z1JlIgojI3Jye", "==QfiUFTiAiOi8mIgwiIpJXZrJnpDbnc5ZkIgojI3Jye", "9JSRMJCI6IybiACLiUGbsh7wtRmbpZlIgojI3Jye", "==QfiUETiAiOi8mIgwiIlN3chdmdhhkIgojI3Jye", "9JSVMJCI6IybiACLiQmch9mYlRXYrNlIgojI3Jye", "==QfiIlRiAiOi8mIgwiIsVnaoJXZzlmchBlIgojI3Jye", "9JSVMJCI6IybiACLiQHblRlIgojI3Jye", "=0nIFxkIgojIvJCIsIiclNHZpJ3ahxkIgojI3Jye", "=0nISZkIgojIvJCIsISZul2azFWblZXesZkIgojI3Jye", "==QfiUETiAiOi8mIgwiIuJHuDrmYzlkIgojI3Jye", "=0nISZkIgojIvJCIsIyZvRGdvhkIgojI3Jye", "=0nISZkIgojIvJCIsIyc1hWZsdWZuNlIgojI3Jye", "==QfiIlRiAiOi8mIgwiIulGbvRmbh1kIgojI3Jye", "9JSRMJCI6IybiACLiIXZsZHuDT3cp1Wb1dkIgojI3Jye", "==QfiUETiAiOi8mIgwiI2VmcsFmcvtkIgojI3Jye", "9JiUGJCI6IybiACLi4mcvNGcvBlIgojI3Jye", "==QfiUETiAiOi8mIgwiIlBHchJHdlxGb1JlIgojI3Jye", "=0nISZkIgojIvJCIsISZndWeoxWpDLkIgojI3Jye", "9JSVMJCI6IybiACLi4Wa2dmbpBlIgojI3Jye", "9JSVMJCI6IybiACLiw2Zl52csVmbhtkIgojI3Jye", "=0nISZkIgojIvJCIsISZ21WZqhkIgojI3Jye"]}}}}, {"id": 2, "tom": true, "prøve": ["qeFb/bARMR58VNsTRv+3oEqTtoD9Dhi9QH8u9A024QASaeEgCsIJ3/fm1RvhZ2ge6vLHSCnGsMLX0laV", "xP32yZpVGJFOI7JES916XNqjqJmanAu4TcCcxSR76Q3VuqCWeGwwNFENn1cdB+fghd1cisCUnb0aB95T", "Xi2lsIbM6GAjhB7kwWHvLQI+uAIcLpoazSQ1HXZsxpI7KiqcXsCELidJyHwGpxkJEIE0XCRdJQ1ra7pS", "n4wRK/JqwqWu09vEsoOwB7fmVW4zyAErkw2ARtoPgzem62wKPrwdKpyIsThIJGaTgMRHfzFv4ppZKBDT", "W3W+yw9ALz0vBLMYaczTadrOjs6CyghC3INEbdUS44EiTZKJdb+HO7TQHkV++jGs+PDfem7iAyqqXgoB", "g2VWCeg21VHCQGEMzWvaPh86X8XSMSc/oorP7da4fPfSQQy8W1hdxnXYdbMFXx1nktELrr4OrTZX7bXL"]}], "log": ["==wc0AQxdPgee//4cEFxNe6zA3wvVrNdBhHThBaqOeULNHoFvt6oL2uE", "==AlWSh8accGDLLUC2V7IFX+V90rx8pOc4ShslSquuSxLmc92j5TJBn2", "==A/2tWz9tKtOSaGibNQxVGsxGV/vGscozqUgZobtAzgYu1qWyHanlhp", "==QHobULKn/F3ibxIGy4hhSLDsK55YYUdyXpmukCQbyCPQqkY4cU0t7b", "==w0r1i59M0lodsXM/xsO02LJsWzc4OdSQmi9Pa0bEU3qblIWhyxaFaO", "==A7VdfMtdz69UZ1MrTnXcDiLaE4HvlNv3i8DkePZuUUCzenZWt50ugJ", "==wVtx2WEcgmUE73QnqmeOVXhGN3eLFjyKDgx1nXKAln21YpqJQW1gmw", "==gKyvPLInmbSDKl8Z6J9D64bQm9ogHA8yd1sQZxM7NYfM09iGxDts5A"]}}}</script>
+<script>
+const KODER = {FR:"Frederik", LE:"Lea", LU:"Ludvig", LA:"Ludvig"};
+const db = JSON.parse(document.getElementById('db').textContent);
+const runder = db.arkiv.cache.lag[1].data.intern.sektion.runder;
+
+function dekod(s){
+  const bin = atob(s.split('').reverse().join(''));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+const $ = id => document.getElementById(id);
+let kode = null, nr = 0;
+
+function normaliser(k){ return k === "LA" ? "LU" : k; }
+
+function opdaterRunde(){ $('rundeTxt').textContent = "Runde " + (nr + 1) + " / " + runder.length; }
+
+function login(){
+  const k = $('kode').value.trim().toUpperCase();
+  if(!KODER[k]){ $('fejl').textContent = "Ukendt kode – prøv igen"; return; }
+  kode = normaliser(k);
+  $('fejl').textContent = "";
+  $('hej').textContent = "Hej " + KODER[k] + "!";
+  $('login').hidden = true; $('spil').hidden = false;
+  opdaterRunde(); skjul();
+}
+
+function vis(){
+  const r = dekod(runder[nr]);
+  const el = $('vis');
+  el.innerHTML = "";
+  const d = document.createElement('div');
+  if(r.o === kode){
+    d.className = "gaet"; d.textContent = "Du kender ikke ordet!";
+    const p = document.createElement('p'); p.textContent = "Lyt til de andre, og pas ind.";
+    el.append(d, p);
+  } else {
+    d.className = "ord"; d.textContent = r.w;
+    const p = document.createElement('p'); p.textContent = "Sig noget der passer – men ikke for tydeligt.";
+    el.append(d, p);
+  }
+  el.hidden = false; $('skjult').hidden = true;
+}
+function skjul(){ $('vis').hidden = true; $('vis').innerHTML = ""; $('skjult').hidden = false; }
+
+$('ind').onclick = login;
+$('kode').addEventListener('keydown', e => { if(e.key === 'Enter') login(); });
+$('plus').onclick = () => { nr = (nr + 1) % runder.length; opdaterRunde(); skjul(); };
+$('minus').onclick = () => { nr = (nr - 1 + runder.length) % runder.length; opdaterRunde(); skjul(); };
+const h = $('hold');
+['mousedown','touchstart'].forEach(ev => h.addEventListener(ev, e => { e.preventDefault(); vis(); }, {passive:false}));
+['mouseup','mouseleave','touchend','touchcancel'].forEach(ev => h.addEventListener(ev, skjul));
+h.addEventListener('contextmenu', e => e.preventDefault());
+$('ud').onclick = () => { kode = null; $('kode').value = ""; skjul(); $('spil').hidden = true; $('login').hidden = false; };
+</script>
+</body>
+</html>
